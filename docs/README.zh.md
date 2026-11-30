@@ -1,10 +1,10 @@
 [English](../README.md) | [한국어](README.ko.md) | [日本語](README.ja.md) | 🌐 **中文** | [Español](README.es.md)
 
-# sovereign-skills v6.6.0
+# sovereign-skills v6.7.0
 
 覆盖 Claude Code 项目完整生命周期的 22 个技能 — 从初始设置到日常工作流、代码审查、会话管理、治理。每个技能可独立使用，完整序列覆盖所有环节。
 
-> **v6.6.0 变更：** 22 个技能中有 20 个已更新。`eval-leakage-audit` 的模式从 28 种增加到 31 种（平凡线索基线、A-vs-B 对比中逐条件的评分器误差、未披露的后备评分）。`skill-trigger-auditor` 按划分（tuning / heldout / review / real）对触发测试评分。新增两个带测试的辅助脚本：`doc-drift/scripts/stale_numbers.py`（文档中与文件不再一致的数量和版本）和 `pre-push/scripts/share_record.py`（按类别统计公开 push 所携带内容中的电子邮件、主目录路径和密钥形态字符串的数量，且不记录具体值）。`integration-intake` 会在你采用某个连接器或记忆提供方之前，检查如何退出。缺陷修复：`pre-push` 不再把 `family=…:wght@400` 这类字体 URL 误读为连接字符串中的密码；`project-check` 能检测 GitHub 细粒度令牌，并且在文件数与 LOC 不一致时采用更大的规模等级；`session-start` 即使跳过其余部分也会运行健康检查。详见 [CHANGELOG.md](../CHANGELOG.md)。
+> **v6.7.0 变更：** 22 个技能中有 7 个已更新。`eval-leakage-audit` 的模式从 31 种增加到 39 种（标签顺序伪影、时点泄漏、仅召回率评分、弱单次基线、不可能任务的笼统 N/A、训练截止前的答案、伪重复、未报告人与人一致上限），并新增第三个黄金用例。`doc-drift` 新增 `scripts/line_refs.py`，把记忆和交接笔记中的 `文件:行` 与“N 行”引用同实际文件核对。`goal-lock` 只记录一次基线、记录停止原因，并规定了重复失败的处理顺序。`code-autopsy` 将复制目标表达式的测试判为无效，并增加接线、其他写入方和影响范围检查。`integration-intake` 即使 REJECT 也保留“我们缺少的东西”清单。`session-checkpoint` 保留原始请求和完成条件，并按 lesson 统计遵守与违反次数。`collab-audit` 在选定维度前先归并失败会话的笔记。详见 [CHANGELOG.md](../CHANGELOG.md)。
 
 ---
 
@@ -111,8 +111,8 @@
 | [full-audit](../full-audit/) | 对整个区域（代码库/文档/技能/记忆/配置）的详尽审计 — 确定性扫描+内容审查双层方法、防误报kill-test、植入式金丝雀、持久化覆盖图 |
 | [integration-intake](../integration-intake/) | 外部模式（技能/智能体/规则/插件/MCP）采纳的5项筛选闸门 — 与现有资产的重复检查、引入内容的provenance/注入检查、一行许可证说明，对此前判定的台账查询，以及对连接器和记忆提供方的退出路径检查 |
 | [clean-room](../clean-room/) | 将安全敏感请求切分为安全范围，由完全隔离的fresh-context子智能体执行 — 对抗性验证通过 + descope ledger |
-| [eval-leakage-audit](../eval-leakage-audit/) | 审计eval/metric/holdout是否真正确保了独立的外部真值，还是循环自我确认 — 31 种模式的分类法，两个黄金用例。只读 |
-| [doc-drift](../doc-drift/) | 审计Claude Code加载到上下文中的记忆/文档(CLAUDE.md/MEMORY.md/skills/agents/commands)，发现过时声明、相互矛盾和风险/模糊措辞 — 生成优先级修复清单。`stale_numbers.py` 会标出不再一致的数量和版本 |
+| [eval-leakage-audit](../eval-leakage-audit/) | 审计eval/metric/holdout是否真正确保了独立的外部真值，还是循环自我确认 — 39 种模式的分类法，三个黄金用例。只读 |
+| [doc-drift](../doc-drift/) | 审计Claude Code加载到上下文中的记忆/文档(CLAUDE.md/MEMORY.md/skills/agents/commands)，发现过时声明、相互矛盾和风险/模糊措辞 — 生成优先级修复清单。`stale_numbers.py` 会标出不再一致的数量和版本，`line_refs.py` 会核对文件:行引用 |
 | [ssot-audit](../ssot-audit/) | 在仓库或笔记文件夹中找出同一事实、数值或决策的所有副本，确定唯一权威来源（只读），并且只在你批准之后才合并重复内容 |
 
 ---

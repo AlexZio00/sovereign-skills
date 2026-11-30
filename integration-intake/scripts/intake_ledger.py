@@ -450,6 +450,7 @@ def cmd_screen_batch(a) -> int:
             latest[_repo_key(str(r.get("source") or ""))] = r
     date = a.date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
     done = skipped = 0
+    no_gap: list[str] = []
     for e in table:
         if not isinstance(e, dict):
             skipped += 1
@@ -460,13 +461,23 @@ def cmd_screen_batch(a) -> int:
                "reason": (e.get("reason") or e.get("rationale") or "").strip(), "date": date, "target_files": []}
         if e.get("safety_flag"):
             rec["safety_flag"] = e["safety_flag"]
+        # A REJECT still keeps its "what we lack" list: rejecting a repo is not the same as finding nothing to take.
+        gaps = e.get("gaps") if isinstance(e.get("gaps"), list) else []
+        rec["gaps"] = gaps
         prev = latest.get(_repo_key(url))
         if not url or violation(rec) or (prev and prev.get("screen") == screen):
             skipped += 1
             continue
+        if screen in ("REJECT", "REVISE") and not gaps:
+            no_gap.append(url)
         _append(a.ledger, rec)
         done += 1
     print(f"[INTAKE-LEDGER] screened recorded {done} / skipped {skipped} (invalid or unchanged) of {len(table)}")
+    if no_gap:
+        # there may truly be no gap - warn, do not block, so the screener's missing list gets a second look
+        more = " ..." if len(no_gap) > 5 else ""
+        print(f"[WARN] {len(no_gap)} REJECT/REVISE rows have an empty gaps list (what we lack) - "
+              f"check whether the screener left it out: {', '.join(no_gap[:5])}{more}")
     return 0
 
 

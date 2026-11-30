@@ -33,6 +33,7 @@ depends_on:
     - "scripts/slop_detector.py"
     - "scripts/claude_md_lint.py"
     - "scripts/stale_numbers.py"
+    - "scripts/line_refs.py"
 concurrency_profile:
   read_only: false
   concurrency_safe: false
@@ -131,9 +132,10 @@ PYBIN=$(command -v python3 || command -v python)
 "$PYBIN" "${CLAUDE_SKILL_DIR}/scripts/slop_detector.py" "<path>" --json
 "$PYBIN" "${CLAUDE_SKILL_DIR}/scripts/claude_md_lint.py" "<path>" --json   # CLAUDE.md-style files only
 "$PYBIN" "${CLAUDE_SKILL_DIR}/scripts/stale_numbers.py" "<path>" [...]     # CLAUDE.md / MEMORY.md-style files
+"$PYBIN" "${CLAUDE_SKILL_DIR}/scripts/line_refs.py" "<path>" --root <project root> [--root ~/.claude]   # file:Lnn and "N lines" refs in memory/handoff notes
 ```
 
-All three exit 0 when clean, 1 when they found something, and 2 when a file is
+All four exit 0 when clean, 1 when they found something, and 2 when a file is
 unreadable. Exit 1 is a result, not a failure.
 
 1. **`slop_detector.py`** — Ambiguous-wording / AI-tell density scan: a fixed
@@ -156,6 +158,14 @@ unreadable. Exit 1 is a result, not a failure.
    the number with the command that counts it; if that is not possible, stamp
    the measurement date" — for example `40 skills` becomes
    `` `ls skills | wc -l` (40 on 2026-10-24) ``.
+4. **`line_refs.py`** — File and line references in memory or handoff notes
+   (`file L120-140`, `file:42`, `file (1811L`, `file … 1705 lines`) checked
+   against the real files: MISSING, AMBIGUOUS, BEYOND_EOF, COUNT_DRIFT,
+   ANCHOR_MOVED. A line range inside the file is judged only when a
+   backticked anchor sits in the same phrase (for example
+   `` `for name, mod in [` ``); without one it is reported as UNANCHORED,
+   because the script cannot tell whether an unanchored line number is
+   stale. Suggest the fix as "put a grep anchor next to the line number".
 
 If Python is missing or a script fails to start, skip Step 0 and proceed
 straight to Step 1 — it's an optional accelerant, not a hard dependency (see

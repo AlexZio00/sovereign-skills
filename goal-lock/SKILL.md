@@ -337,6 +337,18 @@ baseline failure is the GOAL itself (a bug you were asked to fix), it is
 the goal, not a baseline. Without a baseline, pre-existing failures burn
 retries or get misreported as your own regressions.
 
+**Write the baseline once**: record it before the first DO and do not edit
+it. If you rewrite it or add items mid-loop, say so and why in OUTPUT, and
+judge regressions against the first baseline — moving a new failure into
+"already failing" hides a regression.
+
+**Lock the criteria file** (concept rewritten from team-attention/hoyeon):
+after the PLAN GATE, treat the file that holds the done criteria (a scope
+BRIEF/spec, or the saved DONE EVIDENCE) as locked for the loop. If your
+harness has a lock hook, use it so an edit to that file asks for
+confirmation; unlock after OUTPUT. If the criteria live only in the
+conversation, skip this and say so in one line of the PLAN summary.
+
 #### VERIFY (Code) / REFINE (Non-code)
 
 Branches by artifact type:
@@ -434,7 +446,27 @@ validated through a self-review loop.
 **Follow-up work**: [if any]
 
 **Final status**: WORKING / PARTIAL / BROKEN / BLOCKED
+**Stop reason**: completed | budget_exhausted | blocked | escalated
+**Assumptions relied on**: [relied_on_assumption: ... — or none]
+**Negative result**: [true when the goal ended in "it does not work / no effect" — report it as a result, not a failure]
+**Validation / write-back**: [which check confirmed it · which doc or ledger the result was written back to, or none]
 ```
+
+- **Stop reason**: running out of tokens, time or iterations is
+  `budget_exhausted`, never `completed`. [2608.27969]
+- **Repeated failure order**: after 2 failures on the same done criterion,
+  ① shrink the scope (same criterion, smaller target), ② split into
+  sub-goals (depth 2 at most), ③ record the rest as debt and end PARTIAL.
+  Never relax the criterion to pass.
+- **No auto-resume after a hard stop**: a stop by a hook deny, the criteria
+  lock or the user is not resumed on your own; the next step waits for the
+  user.
+- **Plan changes are append-only**: keep the original PLAN and add
+  `PLAN v2 (reason)`; do not re-plan inside a sub-plan (depth 1).
+- **Partial rerun**: record input and output hashes per task; on a rerun,
+  skip finished tasks whose input hash is unchanged, and do not run an
+  approved plan whose hash changed just before execution.
+[swe-af · deer-flow · runesleo · hoyeon · codex-harness, concepts rewritten]
 
 - PARTIAL: partially working, list specific defects
 - BROKEN: core functionality not working, state cause

@@ -6,6 +6,21 @@ git/README history (the v6.0 rewrite dropped the changelog section from
 
 ---
 
+## v6.7.0 — 2026-11-30
+
+A delta port from the internal fork covering 7 of the 22 skills. Each changed skill's `.claude-plugin/plugin.json` version is bumped. One new helper script ships with tests.
+
+### Added
+- **eval-leakage-audit** (1.2.0): eight new patterns, 31 → 39 — #32 label-order artifact (first-match-wins label distributions need an overlap share and a swapped-order recount), #33 point-in-time leakage (latest-vintage data, preprocessing fitted across the cutoff, shuffled CV on time series; plus an event-knowledge probe when an LLM is the judge), #34 recall-only rubric, #35 single-greedy baseline for multi-agent claims, #36 generic N/A scored as a pass on impossible tasks, #37 answers public before the training cutoff, #38 pseudo-replication (cluster-level errors and a permutation baseline before "N significant findings"), #39 LLM-vs-human agreement quoted without the human-vs-human ceiling. New fixture `golden-case-03.md` (point-in-time leakage) with its answer key.
+- **doc-drift** (1.3.0): `scripts/line_refs.py` checks `file L120-140`, `file:42`, `file (1811L` and "N lines" references in memory or handoff notes against the real files (MISSING, AMBIGUOUS, BEYOND_EOF, COUNT_DRIFT, ANCHOR_MOVED). A range with no backticked anchor is reported as UNANCHORED, not OK. Exit 2 when a doc cannot be read.
+
+### Changed
+- **goal-lock** (1.2.0): the pre-DO baseline is written once and regressions are judged against it; the criteria file is treated as locked during the loop; Result gains stop reason (`completed | budget_exhausted | blocked | escalated`), relied-on assumptions, negative result and validation / write-back fields; repeated failures follow shrink scope → split (depth 2) → record debt and end PARTIAL, never relax the criterion; no auto-resume after a hard stop; plan changes are append-only; partial reruns skip tasks whose input hash is unchanged.
+- **code-autopsy** (7.4.0): Q10 voids tests that copy the target expression or only exercise the framework; new checks for wiring and ownership, other writers of the same state, a `reach:` field per finding, load-bound performance findings, and a merge rule that drops only findings the diff refutes.
+- **integration-intake** (1.3.0): a REJECT still produces a "What we lack" list (item, target, one line, license handling), recorded per item as deferred or adopted; `screen-batch` keeps each row's `gaps` and warns when a REJECT/REVISE row has none (new test).
+- **session-checkpoint** (6.3.0): the handoff keeps the original request verbatim and one observable done condition; optional `applied` / `violated` counters per lesson.
+- **collab-audit** (6.2.0): write free-form notes for failed sessions first, then choose axes and group.
+
 ## v6.6.0 — 2026-11-04
 
 A delta port from the internal fork covering 20 of the 22 skills (`goal-lock` and `skill-ops` were already current). Each changed skill's `.claude-plugin/plugin.json` version is bumped. Two new helper scripts ship with tests.

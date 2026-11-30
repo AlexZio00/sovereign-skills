@@ -214,6 +214,28 @@ def test_review_tolerates_object_names_and_ignores_unusable_rows():
     assert rows == {"a": "observed"}, rows
 
 
+def test_screen_batch_keeps_gaps_and_warns_on_missing():
+    """A REJECT keeps its gaps list in the ledger; REJECT/REVISE rows with no gaps get a warning."""
+    import contextlib
+    import io
+    import json
+    d = tempfile.mkdtemp()
+    led = os.path.join(d, "ledger.jsonl")
+    merged = os.path.join(d, "merged.json")
+    table = [{"repo_url": "https://github.com/a/gap", "verdict": "REJECT", "reason": "x",
+              "gaps": [{"item": "i", "our_target": "t", "license_mode": "rewrite"}]},
+             {"repo_url": "https://github.com/a/nogap", "verdict": "REVISE", "reason": "y"}]
+    with open(merged, "w", encoding="utf-8") as fh:
+        json.dump({"table": table}, fh)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        assert main(["--ledger", led, "screen-batch", "--file", merged]) == 0
+    recs = load(led)
+    assert recs[0]["gaps"][0]["item"] == "i" and recs[1]["gaps"] == []
+    out = buf.getvalue()
+    assert "[WARN]" in out and "a/nogap" in out and "a/gap," not in out
+
+
 if __name__ == "__main__":
     fails = 0
     for name, fn in list(globals().items()):

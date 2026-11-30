@@ -139,6 +139,7 @@ python3 "${CLAUDE_SKILL_DIR}/scripts/ct_promotion_queue.py" scan \
 - lessons.md candidates (repeated mistakes → behavior correction rules)
 - **Redaction before verbatim capture**: if a raw observation carries personally identifying detail or a private remark unrelated to the technical task (names, contact info, health/financial/relationship disclosures, etc.), don't store it verbatim — generalize it to the underlying behavioral pattern first (e.g. "user repeated the same correction twice, with visible frustration" rather than quoting the frustrated remark word-for-word along with whatever personal context it was embedded in).
 - **lessons.md metadata line**: New lessons receive `> conf: 0.5 · seen: today · obs: 1` on next line after header. Existing lesson re-occurrence/application detected → `seen` → today, `obs +1` — unless `seen` is already today, in which case leave `obs` unchanged (prevents a same-day re-run of checkpoint, or a later review pass, from double-counting one observation). When obs reaches 3, 6 or 9 → `conf +0.1` (max 0.9). User correction detected after violation → `conf -0.1` (min 0.3), `seen` → today
+- **Applied vs violated** (optional counters, borrowed from itechmeat/open-second-brain, MIT): when you raise `obs`, also raise `applied +1` if the observation is the lesson being followed in real work, or `violated +1` if it is the lesson being broken and corrected. A lesson without these keys gets `applied: <current obs> · violated: 0` the first time. The obs and conf rules above stay as they are. The two counters let you judge a lesson by how often it holds, not only by how often it comes up.
 - **regime/escalate_if optional fields**: If a lesson has been observed 3+ times under differing conditions (project / file type / session), append a one-line summary of that observed diversity to a `regime:` field. If a lesson has a clear re-evaluation trigger, append a one-line condition to an `escalate_if:` field. Both are appended after obs/conf/seen using a middle-dot separator — the parser is position-independent (regex-based). Both fields are optional (backward compatible with legacy lessons that lack them).
 - **`kill_if` optional field** (the inverse of `escalate_if`): where `escalate_if` is the condition that **promotes** a lesson to a higher-level guard (a hook or rule), `kill_if` is the condition that **retires** it — a one-line natural-language description of what, if true, invalidates the lesson regardless of its conf/obs trajectory (e.g. `kill_if: "user explicitly corrects/rejects behavior that followed this lesson"`). Same position, same syntax (middle-dot separated, position-independent, optional). Actual retirement doesn't happen here — see **Regression Detection** at the end of Phase 1.8 below: a match only raises a candidate flag, a later review pass confirms or clears it.
 
@@ -417,7 +418,10 @@ File: `memory/session-handoff-LATEST.md`
 
 ## Current work status  ← Full Compact 2nd priority required item
 - In-progress work: [if any — file name, function name, progress]
+- Original request: [the user's message that started this work, verbatim — no summary or paraphrase; if long, cut to the key sentences but keep their words]
+- Done condition: [one observable state that means it is finished — tests pass, a file exists, a number is reached]
 - If none, this section can be omitted
+  (Original request and done condition: a summarising memo over-weights the work that was repeated and blurs the original task — keep only facts the next session will use. [arXiv 2611.05306 App. A])
 
 ## Pending decisions
 - [Topic]: [Options] — opinion: [if any] · urgency: H/M/L · basis: run/doc/user/dialogue · since: YYYY-MM-DD

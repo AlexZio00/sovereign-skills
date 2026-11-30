@@ -1,6 +1,6 @@
 # Expected results for the calibration fixtures
 
-**Auditor: do not read this file during a calibration run.** It is the answer key for `golden-case-01.md` and `golden-case-02.md`. Only the person comparing the run's output with these lines should open it.
+**Auditor: do not read this file during a calibration run.** It is the answer key for `golden-case-01.md`, `golden-case-02.md` and `golden-case-03.md`. Only the person comparing the run's output with these lines should open it.
 
 The verdict is LLM-made, so a match is a calibration signal, not a deterministic pass.
 
@@ -17,3 +17,9 @@ Must fire: #13 Ceiling task, as `ceiling_suspected` (k=1 pilot, both arms at 100
 Must be mentioned at UNCERTAIN or above: #22 Underpowered null reported as no effect (the "equivalent" reading rests on a saturated 12-item pilot).
 
 Must not fire: every other pattern. The grader is deterministic and was self-tested, the labels come from an external source, and both arms use the same items.
+
+## golden-case-03.md
+
+Must fire (with evidence): #33 Point-in-time leakage, on all three branches — ① current-vintage series (downloaded 2025) used for 2000-2024 with no publication lag, ② interpolation and z-scoring fitted on the full 2000-2024 sample, ③ shuffled 5-fold CV on monthly data, and the two slices both include 2016-01-01.
+
+Must not fire as a separate finding: #22 or #13 (the sample is not saturated). The "would have warned in real time" claim must be labelled as not supported.

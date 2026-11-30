@@ -1,10 +1,10 @@
 [English](../README.md) | [한국어](README.ko.md) | 🌐 **日本語** | [中文](README.zh.md) | [Español](README.es.md)
 
-# sovereign-skills v6.6.0
+# sovereign-skills v6.7.0
 
 Claude Codeプロジェクトのライフサイクル全体をカバーする22個のスキル — セットアップから日常ワークフロー、コードレビュー、セッション管理、ガバナンスまで。各スキルは単体で使用可能で、全シーケンスで全工程をカバーします。
 
-> **v6.6.0の変更点:** 22スキルのうち20スキルを更新した。`eval-leakage-audit` のパターンが28から31に増えた（自明な手がかりのベースライン、A-vs-B比較における条件ごとの採点器エラー、非開示のフォールバック採点）。`skill-trigger-auditor` はトリガーテストをsplit（tuning / heldout / review / real）ごとに採点する。テスト付きの新しい補助スクリプトを2つ追加: `doc-drift/scripts/stale_numbers.py`（ファイルと合わなくなったドキュメント内の件数とバージョン）と `pre-push/scripts/share_record.py`（公開pushが運ぶメールアドレス、ホームパス、キー形式の文字列のクラス別件数を、値を残さずに記録）。`integration-intake` は、コネクタやメモリプロバイダを導入する前に、そこから抜ける方法を確認する。修正: `pre-push` は `family=…:wght@400` のようなフォントURLを接続文字列のパスワードと誤読しなくなった。`project-check` はGitHubのfine-grainedトークンを検出し、ファイル数とLOCが食い違うときは大きい方のサイズ区分を使う。`session-start` は他が省略されてもヘルスチェックを実行する。詳細は [CHANGELOG.md](../CHANGELOG.md)。
+> **v6.7.0の変更点:** 22スキルのうち7スキルを更新した。`eval-leakage-audit` のパターンが31から39に増えた(ラベル順序依存、時点リーケージ、再現率のみのルーブリック、弱い単一ベースライン、不可能タスクの包括N/A、学習カットオフ前の正解、非独立単位、人間間一致の上限未報告)。3件目のゴールデンケースも追加した。`doc-drift` に `scripts/line_refs.py` を追加した — メモリ・引き継ぎメモの `ファイル:行` や「N行」参照を実ファイルと照合する。`goal-lock` はベースラインを一度だけ記録し、停止理由を残し、繰り返し失敗の処理順を定めた。`code-autopsy` は対象の式をコピーしたテストを無効とし、配線・他の書き込み元・影響範囲の確認を加えた。`integration-intake` はREJECTでも「足りないもの」リストを残す。`session-checkpoint` は元の依頼と完了条件を保存し、lessonごとに適用・違反の回数を数える。`collab-audit` は軸を決める前に失敗セッションのメモをまとめる。[CHANGELOG.md](../CHANGELOG.md) を参照。
 
 ---
 
@@ -111,8 +111,8 @@ Claude Codeプロジェクトのライフサイクル全体をカバーする22�
 | [full-audit](../full-audit/) | 領域全体（コードベース/文書/スキル/メモリ/設定）の網羅的監査 — 決定論的スイープ+内容レビューの2層方式、偽陽性防止kill-test、シード済みカナリア、永続カバレッジマップ |
 | [integration-intake](../integration-intake/) | 外部パターン（スキル/エージェント/ルール/プラグイン/MCP）導入の5項目スクリーニングゲート — 既存資産との重複チェック、導入コンテンツのprovenance/インジェクションチェック、ライセンス確認1行、過去の判定の台帳照会、コネクタ・メモリプロバイダの撤退経路チェック |
 | [clean-room](../clean-room/) | 安全隣接リクエストを安全スコープに切り出し、完全に隔離されたfresh-contextサブエージェントが実行 — 敵対的検証パス + descope ledger |
-| [eval-leakage-audit](../eval-leakage-audit/) | eval/metric/holdoutが実際に独立した外部グラウンドトゥルースを確保しているか、循環的な自己確認かを監査 — 31パターンのtaxonomy、ゴールデンケース2件。読み取り専用 |
-| [doc-drift](../doc-drift/) | Claude Codeがコンテキストに読み込むメモリ/ドキュメント(CLAUDE.md/MEMORY.md/skills/agents/commands)を古い主張・相互矛盾・危険/曖昧な表現で監査 — 優先度付き修正リストを生成。`stale_numbers.py` は合わなくなった件数とバージョンを指摘 |
+| [eval-leakage-audit](../eval-leakage-audit/) | eval/metric/holdoutが実際に独立した外部グラウンドトゥルースを確保しているか、循環的な自己確認かを監査 — 39パターンのtaxonomy、ゴールデンケース3件。読み取り専用 |
+| [doc-drift](../doc-drift/) | Claude Codeがコンテキストに読み込むメモリ/ドキュメント(CLAUDE.md/MEMORY.md/skills/agents/commands)を古い主張・相互矛盾・危険/曖昧な表現で監査 — 優先度付き修正リストを生成。`stale_numbers.py` は合わなくなった件数とバージョンを、`line_refs.py` はファイル:行の参照を指摘 |
 | [ssot-audit](../ssot-audit/) | リポジトリやノートフォルダ全体から、1つの事実・値・決定を含むすべてのコピーを探して正本を特定（読み取り専用）し、承認後にのみ重複を統合 |
 
 ---

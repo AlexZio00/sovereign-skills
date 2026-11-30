@@ -1,10 +1,10 @@
 [English](../README.md) | 🌐 **한국어** | [日本語](README.ja.md) | [中文](README.zh.md) | [Español](README.es.md)
 
-# sovereign-skills v6.6.0
+# sovereign-skills v6.7.0
 
 Claude Code 프로젝트 전체 라이프사이클을 위한 22개 스킬 — 셋업부터 일일 워크플로우, 코드 리뷰, 세션 관리, 거버넌스까지. 각 스킬은 독립 사용 가능하며, 전체 시퀀스는 모든 단계를 커버합니다.
 
-> **v6.6.0 변경사항:** 22개 스킬 중 20개를 업데이트했다. `eval-leakage-audit`의 패턴이 28개에서 31개로 늘었다(사소한 단서 기준선, A-vs-B 비교에서 조건별 채점기 오류, 공개되지 않은 폴백 채점). `skill-trigger-auditor`는 트리거 테스트를 분할(tuning / heldout / review / real)별로 채점한다. 테스트가 딸린 새 보조 스크립트 2개: `doc-drift/scripts/stale_numbers.py`(파일과 더 이상 맞지 않는 문서 속 개수와 버전)와 `pre-push/scripts/share_record.py`(공개 push에 담긴 이메일, 홈 경로, 키 형태 문자열의 클래스별 개수를 값 없이 기록). `integration-intake`는 커넥터나 메모리 제공자를 도입하기 전에 어떻게 빠져나올지 확인한다. 버그 수정: `pre-push`는 `family=…:wght@400` 같은 폰트 URL을 연결 문자열의 비밀번호로 읽지 않는다. `project-check`는 GitHub 세분화된 토큰을 감지하고, 파일 수와 LOC가 서로 다르면 더 큰 규모 등급을 쓴다. `session-start`는 나머지가 생략되어도 상태 점검을 실행한다. 자세한 내용은 [CHANGELOG.md](../CHANGELOG.md).
+> **v6.7.0 변경사항:** 22개 스킬 중 7개를 업데이트했다. `eval-leakage-audit`의 패턴이 31개에서 39개로 늘었다(라벨 순서 의존, 시점 누수, 재현율 전용 루브릭, 약한 단일 기준선, 불가능 과제의 포괄 N/A, 학습 컷오프 이전 정답, 비독립 단위, 사람 간 일치 천장 미보고). 골든 케이스도 3번째가 추가됐다. `doc-drift`에 `scripts/line_refs.py`를 추가했다 — 메모리·핸드오프의 `파일:줄`·"N줄" 참조를 실제 파일과 대조한다. `goal-lock`은 기준선을 한 번만 적고, 종료 원인을 기록하고, 반복 실패의 처리 순서를 정했다. `code-autopsy`는 대상 식을 복사한 테스트를 무효로 보고, 배선·다른 writer·영향 범위 점검을 더했다. `integration-intake`는 REJECT여도 "우리에 없는 것" 목록을 남긴다. `session-checkpoint`는 원래 요청과 완료 조건을 보존하고, lesson마다 적용·위반 횟수를 센다. `collab-audit`은 축을 정하기 전에 실패 세션 메모부터 묶는다. [CHANGELOG.md](../CHANGELOG.md) 참조.
 
 ---
 
@@ -111,8 +111,8 @@ Claude Code 프로젝트 전체 라이프사이클을 위한 22개 스킬 — �
 | [full-audit](../full-audit/) | 전 영역(코드베이스/문서/스킬/메모리/설정) 전수감사 — 결정론 스윕 + 내용리뷰 2계층 방법론, 오탐방지 kill-test, 시딩된 카나리, 영속 커버리지맵 |
 | [integration-intake](../integration-intake/) | 외부 패턴(스킬/에이전트/룰/플러그인/MCP) 도입 5항목 스크리닝 게이트 — 기존 자산 대비 중복 검사, 도입 콘텐츠 provenance/인젝션 검사, 라이선스 확인 한 줄, 이전 판정 장부 조회, 커넥터·메모리 제공자의 이탈 경로 확인 |
 | [clean-room](../clean-room/) | 위험인접 요청을 안전 스코프로 분리해 완전히 격리된 fresh-context 서브에이전트가 실행 — 적대적 검증 패스 + descope ledger |
-| [eval-leakage-audit](../eval-leakage-audit/) | eval/metric/holdout이 실제로 독립된 외부 그라운드트루스를 확보하는지, 아니면 순환 자기확인인지 감사 — 31-패턴 taxonomy, 골든 케이스 2개. 읽기 전용 |
-| [doc-drift](../doc-drift/) | Claude Code가 컨텍스트로 로드하는 메모리/문서(CLAUDE.md/MEMORY.md/skills/agents/commands)를 구식 주장·상호 모순·위험/모호 표현으로 감사 — 우선순위 수정 목록 생성. `stale_numbers.py`는 더 이상 맞지 않는 개수와 버전을 표시 |
+| [eval-leakage-audit](../eval-leakage-audit/) | eval/metric/holdout이 실제로 독립된 외부 그라운드트루스를 확보하는지, 아니면 순환 자기확인인지 감사 — 39-패턴 taxonomy, 골든 케이스 3개. 읽기 전용 |
+| [doc-drift](../doc-drift/) | Claude Code가 컨텍스트로 로드하는 메모리/문서(CLAUDE.md/MEMORY.md/skills/agents/commands)를 구식 주장·상호 모순·위험/모호 표현으로 감사 — 우선순위 수정 목록 생성. `stale_numbers.py`는 더 이상 맞지 않는 개수와 버전을, `line_refs.py`는 파일:줄 참조를 표시 |
 | [ssot-audit](../ssot-audit/) | 리포나 노트 폴더 전체에서 하나의 사실·값·결정이 들어 있는 모든 사본을 찾아 정본을 지정(읽기 전용)하고, 사용자가 승인한 뒤에만 중복을 통합 |
 
 ---

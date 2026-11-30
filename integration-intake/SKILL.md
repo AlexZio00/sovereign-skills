@@ -154,6 +154,7 @@ If skipped, or if a percentage is reported without the underlying M/N claim list
 2. Actually Read/Grep that existing asset — does it truly cover the claimed capability, or is it empty there? Don't assume "it's probably already covered."
 3. Found a real, measured gap → upgrade REJECT to REVISE.
 4. Do steps 1-2 even if the candidate doesn't cleanly fit any of the 5 categories (educational content, external software/DB, etc.) — category mismatch and active-workflow relevance are separate questions.
+5. **Keep the verdict and the gap harvest apart.** REJECT means "do not install this repo or tool as it is", not "there is nothing to take". Whatever the verdict, the report has a `## What we lack` list: item, your target file, one line on what goes in, and how the license is handled (copy / rewrite only / none). If there is nothing, write "none — existing assets checked: <files>". When the list has one or more items, put the count in the verdict reason and record each item in the ledger as `deferred` (with its target and trigger) or, once applied, `adopted` — not as one repo-level `screened REJECT` line. "Not now" is a reason to defer an item, not to drop it from the list. Only three things leave the list: a safety problem (a Phase 1.6 REJECT reason), a domain unrelated to your work, or something you already have. `screen-batch` keeps each row's `gaps` list and warns when a REJECT/REVISE row has none.
 
 If skipped: mark the report `⚠️ Phase 1.55 not run — surface-judgment REJECT`.
 

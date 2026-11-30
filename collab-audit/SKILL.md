@@ -428,6 +428,11 @@ Based on previous development direction + current patterns, one next focus point
 
 ---
 
+## Grouping failed-session notes [concept rewritten from phoenix]
+For each failed session, write a free-form note of one or two lines first. Only after reading all the notes, choose the axes (instruction reading, tools, verification, communication, …), group the notes by axis and count them. Picking the axes first makes every note fit a box you already had.
+
+---
+
 ## Tools
 
 - **Read**: MEMORY.md, artifact files, `~/.claude/collab-audits/*.md` (Compare mode)

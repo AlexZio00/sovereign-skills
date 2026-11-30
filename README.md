@@ -1,10 +1,10 @@
 🌐 **English** | [한국어](docs/README.ko.md) | [日本語](docs/README.ja.md) | [中文](docs/README.zh.md) | [Español](docs/README.es.md)
 
-# sovereign-skills v6.6.0
+# sovereign-skills v6.7.0
 
 22 skills for the full Claude Code project lifecycle — from setup to daily workflow to code review to session management to governance. Each skill is useful standalone; the full sequence covers everything.
 
-> **What changed in v6.6.0:** 20 of the 22 skills updated. `eval-leakage-audit` grows from 28 to 31 patterns (trivial-cue baseline, per-condition grader error in A-vs-B comparisons, undisclosed fallback scoring). `skill-trigger-auditor` scores trigger tests per split (tuning / heldout / review / real). Two new helper scripts with tests: `doc-drift/scripts/stale_numbers.py` (counts and versions in docs that no longer match the files) and `pre-push/scripts/share_record.py` (per-class counts of e-mails, home paths and key-shaped strings in what a public push carries, recorded without values). `integration-intake` checks how to leave a connector or memory provider before you adopt it. Fixes: `pre-push` no longer reads font URLs such as `family=…:wght@400` as a password in a connection string; `project-check` detects GitHub fine-grained tokens and uses the larger size class when file count and LOC disagree; `session-start` runs its health check even when the rest is skipped. See [CHANGELOG.md](CHANGELOG.md).
+> **What changed in v6.7.0:** 7 of the 22 skills updated. `eval-leakage-audit` grows from 31 to 39 patterns (label-order artifact, point-in-time leakage, recall-only rubric, single-greedy baseline, unscored abstain, pre-cutoff answer, pseudo-replication, missing inter-human ceiling) and gains a third golden case. `doc-drift` adds `scripts/line_refs.py`, which checks `file:line` and "N lines" references in memory and handoff notes against the real files. `goal-lock` writes the baseline once, records a stop reason, and has a fixed order for repeated failures. `code-autopsy` voids tests that copy the target expression and adds wiring, other-writer and reach checks. `integration-intake` keeps a "what we lack" list even on a REJECT. `session-checkpoint` keeps the original request and done condition, and counts applied vs violated per lesson. `collab-audit` groups failed-session notes before choosing axes. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -111,8 +111,8 @@ then daily:
 | [full-audit](full-audit/) | Exhaustive audit of an entire area (codebase/docs/skills/memory/config) — deterministic sweep + content review two-layer method, anti-false-positive kill-test, seeded canaries, persistent coverage map |
 | [integration-intake](integration-intake/) | 5-item screening gate for adopting external patterns (skills/agents/rules/plugins/MCP) — redundancy check against your existing assets, a provenance/injection check for imported executable content, a license line, a ledger lookup of earlier verdicts, and an exit-path check for connectors and memory providers |
 | [clean-room](clean-room/) | Carves safety-adjacent requests into a safe scope, executed by a genuinely isolated fresh-context subagent — adversarial verify pass + descope ledger |
-| [eval-leakage-audit](eval-leakage-audit/) | Audits whether an eval/metric/holdout actually secures independent external ground truth vs circular self-confirmation — 31-pattern taxonomy, two golden cases. Read-only |
-| [doc-drift](doc-drift/) | Audits the memory/docs Claude Code loads into context (CLAUDE.md/MEMORY.md/skills/agents/commands) for outdated claims, mutual contradictions, and risky/ambiguous wording — produces a prioritized fix list. `stale_numbers.py` flags counts and versions that no longer match |
+| [eval-leakage-audit](eval-leakage-audit/) | Audits whether an eval/metric/holdout actually secures independent external ground truth vs circular self-confirmation — 39-pattern taxonomy, three golden cases. Read-only |
+| [doc-drift](doc-drift/) | Audits the memory/docs Claude Code loads into context (CLAUDE.md/MEMORY.md/skills/agents/commands) for outdated claims, mutual contradictions, and risky/ambiguous wording — produces a prioritized fix list. `stale_numbers.py` flags counts and versions that no longer match; `line_refs.py` checks file:line references |
 | [ssot-audit](ssot-audit/) | Finds every copy of one fact, value or decision across a repo or notes folder, names the source of truth (read-only), and consolidates the duplicates only after you approve |
 
 ---
